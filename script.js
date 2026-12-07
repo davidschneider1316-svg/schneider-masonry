@@ -38,9 +38,10 @@
   var form = document.getElementById("estimate-form");
   var confirmation = document.getElementById("form-confirmation");
   var summaryEl = document.getElementById("confirmation-summary");
+  var formError = document.getElementById("form-error");
   var resetBtn = document.getElementById("reset-estimate-btn");
 
-  if (!form || !confirmation || !summaryEl) {
+  if (!form || !confirmation || !summaryEl || !formError) {
     return;
   }
 
@@ -131,34 +132,76 @@
     var cityVal = document.getElementById("estimate-city").value.trim();
     var serviceVal = document.getElementById("estimate-service").value.trim();
     var detailsVal = document.getElementById("estimate-details").value.trim();
+    var submitButton = form.querySelector('button[type="submit"]');
+    var submitLabel = submitButton ? submitButton.textContent : "";
 
-    summaryEl.textContent = "";
-    var lines = [
-      ["Name", nameVal],
-      ["Phone", phoneVal],
-      ["City / Town", cityVal],
-      ["Service", serviceVal],
-      ["Project Notes", detailsVal]
-    ];
+    formError.hidden = true;
+    formError.textContent = "";
+    form.setAttribute("aria-busy", "true");
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Sending Request...";
+    }
 
-    lines.forEach(function (pair) {
-      var row = document.createElement("div");
-      var strong = document.createElement("strong");
-      strong.textContent = pair[0] + ": ";
-      row.appendChild(strong);
-      row.appendChild(document.createTextNode(pair[1]));
-      summaryEl.appendChild(row);
-    });
+    fetch(form.action, {
+      method: "POST",
+      body: new FormData(form),
+      headers: {
+        Accept: "application/json"
+      }
+    })
+      .then(function (response) {
+        return response.json().then(function (data) {
+          if (!response.ok || !data.success) {
+            throw new Error(data.message || "The estimate request could not be sent.");
+          }
+          return data;
+        });
+      })
+      .then(function () {
+        summaryEl.textContent = "";
+        var lines = [
+          ["Name", nameVal],
+          ["Phone", phoneVal],
+          ["City / Town", cityVal],
+          ["Service", serviceVal],
+          ["Project Notes", detailsVal]
+        ];
 
-    form.hidden = true;
-    confirmation.classList.add("is-visible");
-    confirmation.focus();
+        lines.forEach(function (pair) {
+          var row = document.createElement("div");
+          var strong = document.createElement("strong");
+          strong.textContent = pair[0] + ": ";
+          row.appendChild(strong);
+          row.appendChild(document.createTextNode(pair[1]));
+          summaryEl.appendChild(row);
+        });
+
+        form.hidden = true;
+        confirmation.classList.add("is-visible");
+        confirmation.focus();
+      })
+      .catch(function (error) {
+        console.error("Estimate request submission failed:", error);
+        formError.textContent = "We couldn't send your request. Your details are still here; please try again or call (317) 694-2716.";
+        formError.hidden = false;
+        formError.focus();
+      })
+      .then(function () {
+        form.removeAttribute("aria-busy");
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.textContent = submitLabel;
+        }
+      });
   });
 
   if (resetBtn) {
     resetBtn.addEventListener("click", function () {
       form.reset();
       form.hidden = false;
+      formError.hidden = true;
+      formError.textContent = "";
       confirmation.classList.remove("is-visible");
       ["estimate-name", "estimate-phone", "estimate-city", "estimate-service", "estimate-details"].forEach(function (id) {
         setFieldError(id, "");
