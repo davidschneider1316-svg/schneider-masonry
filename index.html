@@ -58,17 +58,7 @@
   <header class="site-header" id="top">
     <div class="container header-inner">
       <a href="#top" class="brand" aria-label="Schneider &amp; Son Masonry Co. home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter">
-            <rect x="3" y="4" width="18" height="16" rx="1"></rect>
-            <line x1="3" y1="9.5" x2="21" y2="9.5"></line>
-            <line x1="3" y1="14.5" x2="21" y2="14.5"></line>
-            <line x1="12" y1="4" x2="12" y2="9.5"></line>
-            <line x1="8" y1="9.5" x2="8" y2="14.5"></line>
-            <line x1="16" y1="9.5" x2="16" y2="14.5"></line>
-            <line x1="12" y1="14.5" x2="12" y2="20"></line>
-          </svg>
-        </span>
+        <img class="brand-logo" src="assets/schneider-son-logo.jpg" alt="">
         <span class="brand-text">
           <span class="brand-name">Schneider &amp; Son Masonry Co.</span>
           <span class="brand-sub">Central &amp; Northeast Indiana</span>
@@ -408,7 +398,11 @@
             <h3>Free Estimate Request</h3>
             <p class="form-subtitle">Fields marked with * are required.</p>
 
-            <form id="estimate-form" novalidate>
+            <form id="estimate-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
+              <input type="hidden" name="access_key" value="f4958dbb-ba15-4cbc-920b-48db4c44babe">
+              <input type="hidden" name="subject" value="New Free Estimate Request - Schneider &amp; Son Masonry Co.">
+              <input type="hidden" name="from_name" value="Schneider &amp; Son Masonry Co. Website">
+              <input type="checkbox" name="botcheck" class="form-honeypot" tabindex="-1" autocomplete="off">
               <div class="form-grid">
                 <div class="field">
                   <label for="estimate-name">Full Name *</label>
@@ -468,9 +462,11 @@
               </div>
             </form>
 
+            <p class="form-error" id="form-error" role="alert" aria-live="assertive" tabindex="-1" hidden></p>
+
             <div class="form-confirmation" id="form-confirmation" tabindex="-1" role="status" aria-live="polite">
-              <h4>Estimate Request Prepared</h4>
-              <p>Thank you. Your project summary is ready below. For the fastest scheduling—especially for active chimney leaks or loose masonry—call us directly at <a href="tel:+13176942716"><strong>(317) 694-2716</strong></a>.</p>
+              <h4>Estimate Request Sent</h4>
+              <p>Thank you. Your estimate request has been sent to Schneider &amp; Son Masonry Co. For the fastest scheduling—especially for active chimney leaks or loose masonry—call us directly at <a href="tel:+13176942716"><strong>(317) 694-2716</strong></a>.</p>
               <div class="confirmation-summary" id="confirmation-summary"></div>
               <div class="confirmation-actions">
                 <a class="btn btn-primary btn-sm" href="tel:+13176942716">Call (317) 694-2716 Now</a>
