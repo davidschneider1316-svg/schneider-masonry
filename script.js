@@ -34,7 +34,265 @@
     });
   });
 
-  // 3. Free-Estimate Request Form Validation & Confirmation
+  // 3. Bricklayer puzzle: alternating pattern and balance levels
+  var gameBoard = document.getElementById("brick-game-board");
+  var gameControls = document.getElementById("brick-game-controls");
+  var gameFeedback = document.getElementById("brick-game-feedback");
+  var gameTitle = document.getElementById("brick-game-title");
+  var gameInstructions = document.getElementById("brick-game-instructions");
+  var gameLevelLabel = document.getElementById("brick-game-level");
+  var gameReset = document.getElementById("brick-game-reset");
+
+  if (gameBoard && gameControls && gameFeedback && gameTitle && gameInstructions && gameLevelLabel && gameReset) {
+    var gameLevels = [
+      {
+        type: "pattern",
+        title: "Complete the course",
+        instructions: "Choose the brick that continues the repeating wall pattern.",
+        pattern: ["clay", "slate", "clay", "?"],
+        answer: "slate",
+        choices: ["clay", "slate", "limestone"]
+      },
+      {
+        type: "balance",
+        title: "Balance the stack",
+        instructions: "Place 3 bricks. Keep the beam steady by balancing the left and right sides.",
+        bricks: 3
+      },
+      {
+        type: "pattern",
+        title: "Read the wall pattern",
+        instructions: "The pattern repeats two clay bricks, then one limestone brick. What comes next?",
+        pattern: ["clay", "clay", "limestone", "clay", "clay", "?"],
+        answer: "limestone",
+        choices: ["clay", "slate", "limestone"]
+      },
+      {
+        type: "balance",
+        title: "Keep it level",
+        instructions: "Place 5 bricks without letting one side get more than a brick ahead.",
+        bricks: 5
+      },
+      {
+        type: "pattern",
+        title: "Finish the final course",
+        instructions: "Repeat the three-brick sequence: slate, clay, limestone.",
+        pattern: ["slate", "clay", "limestone", "slate", "clay", "?"],
+        answer: "limestone",
+        choices: ["clay", "slate", "limestone"]
+      },
+      {
+        type: "balance",
+        title: "Master mason",
+        instructions: "Place 7 bricks. Keep both sides within one brick of balance.",
+        bricks: 7
+      }
+    ];
+    var gameLabels = {
+      clay: "Clay brick",
+      slate: "Slate brick",
+      limestone: "Limestone brick"
+    };
+    var gameIndex = 0;
+    var stackBalance = 0;
+    var stackPlaced = 0;
+    var leftPile;
+    var rightPile;
+    var balanceBeam;
+    var balanceReadout;
+
+    function createGameButton(label, className, onClick) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.textContent = label;
+      button.addEventListener("click", onClick);
+      return button;
+    }
+
+    function createBrick(color) {
+      var brick = document.createElement("span");
+      brick.className = "brick-game-brick brick-game-brick--" + color;
+      brick.setAttribute("aria-hidden", "true");
+      return brick;
+    }
+
+    function showNextLevel() {
+      gameControls.textContent = "";
+      if (gameIndex === gameLevels.length - 1) {
+        gameLevelLabel.textContent = "All 6 levels complete";
+        gameTitle.textContent = "Master mason!";
+        gameInstructions.textContent = "You completed every pattern and kept every stack standing.";
+        gameBoard.textContent = "Well built!";
+        gameFeedback.textContent = "Nice work. Play again whenever you like.";
+        gameTitle.focus();
+        return;
+      }
+
+      gameFeedback.textContent = "Well done! Your next challenge is ready.";
+      var nextButton = createGameButton("Next level", "brick-game-choice", function () {
+        gameIndex += 1;
+        renderGameLevel();
+        gameTitle.focus();
+      });
+      gameControls.appendChild(nextButton);
+      gameTitle.focus();
+    }
+
+    function renderPatternLevel(level) {
+      var pattern = document.createElement("div");
+      var spokenPattern = [];
+      pattern.className = "brick-game-pattern";
+      pattern.setAttribute("role", "img");
+
+      level.pattern.forEach(function (color) {
+        if (color === "?") {
+          var slot = document.createElement("span");
+          slot.className = "brick-game-slot";
+          slot.textContent = "?";
+          pattern.appendChild(slot);
+          spokenPattern.push("missing brick");
+        } else {
+          pattern.appendChild(createBrick(color));
+          spokenPattern.push(gameLabels[color]);
+        }
+      });
+
+      pattern.setAttribute("aria-label", "Wall pattern: " + spokenPattern.join(", "));
+      gameBoard.appendChild(pattern);
+
+      level.choices.forEach(function (choice) {
+        gameControls.appendChild(createGameButton(gameLabels[choice], "brick-game-choice", function () {
+          if (choice !== level.answer) {
+            gameFeedback.textContent = "Not quite. Look at the repeating pattern and try again.";
+            return;
+          }
+
+          var missingSlot = gameBoard.querySelector(".brick-game-slot");
+          if (missingSlot) {
+            missingSlot.className = "brick-game-brick brick-game-brick--" + choice;
+            missingSlot.textContent = "";
+            missingSlot.setAttribute("aria-hidden", "true");
+          }
+          gameBoard.querySelector(".brick-game-pattern").setAttribute(
+            "aria-label",
+            "Completed wall pattern: " + level.pattern.map(function (color) {
+              return gameLabels[color === "?" ? choice : color];
+            }).join(", ")
+          );
+          showNextLevel();
+        }));
+      });
+    }
+
+    function updateBalanceReadout() {
+      var leftCount = leftPile.children.length;
+      var rightCount = rightPile.children.length;
+      var balanceText = Math.abs(stackBalance) > 1 ? "The stack toppled." : "The beam is steady.";
+      balanceBeam.style.transform = "rotate(" + (stackBalance * 4) + "deg)";
+      balanceReadout.textContent = "Left: " + leftCount + " bricks. Right: " + rightCount + " bricks. " + balanceText;
+    }
+
+    function retryStackLevel() {
+      renderGameLevel();
+      gameControls.querySelector("button").focus();
+    }
+
+    function placeStackBrick(side, level) {
+      var pile = side === "left" ? leftPile : rightPile;
+      pile.appendChild(createBrick("clay"));
+      stackBalance += side === "left" ? -1 : 1;
+      stackPlaced += 1;
+      updateBalanceReadout();
+
+      if (Math.abs(stackBalance) > 1) {
+        gameFeedback.textContent = "The stack tipped. Try again and alternate sides to keep it balanced.";
+        gameControls.textContent = "";
+        gameControls.appendChild(createGameButton("Retry this level", "brick-game-choice", retryStackLevel));
+        return;
+      }
+
+      if (stackPlaced === level.bricks) {
+        showNextLevel();
+      } else {
+        gameFeedback.textContent = "Brick " + stackPlaced + " of " + level.bricks + " placed. Keep the beam steady.";
+      }
+    }
+
+    function renderBalanceLevel(level) {
+      var balance = document.createElement("div");
+      var leftColumn = document.createElement("div");
+      var rightColumn = document.createElement("div");
+      var leftLabel = document.createElement("span");
+      var rightLabel = document.createElement("span");
+      var pivot = document.createElement("div");
+      balance.className = "brick-game-balance";
+      balance.setAttribute("aria-hidden", "true");
+      balanceBeam = document.createElement("div");
+      balanceBeam.className = "brick-game-balance-beam";
+      leftColumn.className = "brick-game-stack-column";
+      rightColumn.className = "brick-game-stack-column";
+      leftPile = document.createElement("div");
+      rightPile = document.createElement("div");
+      leftPile.className = "brick-game-pile";
+      rightPile.className = "brick-game-pile";
+      leftLabel.className = "brick-game-side-label";
+      rightLabel.className = "brick-game-side-label";
+      leftLabel.textContent = "Left";
+      rightLabel.textContent = "Right";
+      pivot.className = "brick-game-pivot";
+      balanceReadout = document.createElement("p");
+      balanceReadout.className = "brick-game-balance-readout";
+
+      leftColumn.appendChild(leftPile);
+      leftColumn.appendChild(leftLabel);
+      rightColumn.appendChild(rightPile);
+      rightColumn.appendChild(rightLabel);
+      balance.appendChild(balanceBeam);
+      balance.appendChild(leftColumn);
+      balance.appendChild(pivot);
+      balance.appendChild(rightColumn);
+      gameBoard.appendChild(balance);
+      gameBoard.appendChild(balanceReadout);
+      updateBalanceReadout();
+
+      gameControls.appendChild(createGameButton("Place left", "brick-game-choice brick-game-choice--side", function () {
+        placeStackBrick("left", level);
+      }));
+      gameControls.appendChild(createGameButton("Place right", "brick-game-choice brick-game-choice--side", function () {
+        placeStackBrick("right", level);
+      }));
+      gameFeedback.textContent = "Brick 0 of " + level.bricks + " placed.";
+    }
+
+    function renderGameLevel() {
+      var level = gameLevels[gameIndex];
+      stackBalance = 0;
+      stackPlaced = 0;
+      gameLevelLabel.textContent = "Level " + (gameIndex + 1) + " of " + gameLevels.length;
+      gameTitle.textContent = level.title;
+      gameInstructions.textContent = level.instructions;
+      gameBoard.textContent = "";
+      gameControls.textContent = "";
+      gameFeedback.textContent = "";
+
+      if (level.type === "pattern") {
+        renderPatternLevel(level);
+      } else {
+        renderBalanceLevel(level);
+      }
+    }
+
+    gameReset.addEventListener("click", function () {
+      gameIndex = 0;
+      renderGameLevel();
+      gameTitle.focus();
+    });
+
+    renderGameLevel();
+  }
+
+  // 4. Free-Estimate Request Form Validation & Confirmation
   var form = document.getElementById("estimate-form");
   var confirmation = document.getElementById("form-confirmation");
   var summaryEl = document.getElementById("confirmation-summary");
