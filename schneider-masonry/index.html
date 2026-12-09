@@ -454,6 +454,7 @@
                   <label for="estimate-service">Service Needed *</label>
                   <select id="estimate-service" name="service" required>
                     <option value="">Select a service...</option>
+                    <option value="Chimney Inspection &amp; Sweeping">Chimney Inspection &amp; Sweeping</option>
                     <option value="Chimney Restoration">Chimney Restoration</option>
                     <option value="Tuckpointing &amp; Mortar Matching">Tuckpointing &amp; Mortar Matching</option>
                     <option value="Brick, Stone &amp; Limestone Work">Brick, Stone &amp; Limestone Work</option>
@@ -521,6 +522,13 @@
           <div id="brick-game-board" class="brick-game-board"></div>
           <div id="brick-game-controls" class="brick-game-controls"></div>
           <p id="brick-game-feedback" class="brick-game-feedback" role="status" aria-live="polite"></p>
+          <aside id="brick-game-promo" class="brick-game-promo" aria-labelledby="brick-game-promo-title" hidden>
+            <p class="brick-game-promo-label">Mason's tip</p>
+            <h4 id="brick-game-promo-title"></h4>
+            <p id="brick-game-promo-message" class="brick-game-promo-message"></p>
+            <a class="btn btn-primary btn-sm" href="#estimate" data-select-service="">Request a free estimate</a>
+          </aside>
+          <div id="brick-game-continue" class="brick-game-controls"></div>
           <button type="button" class="btn btn-secondary btn-sm" id="brick-game-reset">Start over</button>
         </div>
       </div>
