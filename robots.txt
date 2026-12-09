@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://davidschneider1316-svg.github.io/schneider-masonry/sitemap.xml
