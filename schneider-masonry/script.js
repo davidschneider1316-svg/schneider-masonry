@@ -42,8 +42,10 @@
   var gameInstructions = document.getElementById("brick-game-instructions");
   var gameLevelLabel = document.getElementById("brick-game-level");
   var gameReset = document.getElementById("brick-game-reset");
+  var gamePromo = document.getElementById("brick-game-promo");
+  var gameContinue = document.getElementById("brick-game-continue");
 
-  if (gameBoard && gameControls && gameFeedback && gameTitle && gameInstructions && gameLevelLabel && gameReset) {
+  if (gameBoard && gameControls && gameFeedback && gameTitle && gameInstructions && gameLevelLabel && gameReset && gamePromo && gameContinue) {
     var gameLevels = [
       {
         type: "pattern",
@@ -93,6 +95,25 @@
       slate: "Slate brick",
       limestone: "Limestone brick"
     };
+    var gamePromotions = {
+      chimney: {
+        title: "Check your chimney once a year.",
+        message: "An annual inspection can catch creosote buildup, damaged mortar, or weather wear. Ask about chimney inspection and sweeping services.",
+        action: "Request a free chimney estimate",
+        service: "Chimney Inspection & Sweeping"
+      },
+      mortar: {
+        title: "See cracked or missing mortar?",
+        message: "Open mortar joints can let moisture into brickwork. We analyze existing mortar and work toward a close visual match, though color and texture can vary.",
+        action: "Get a free tuckpointing estimate",
+        service: "Tuckpointing & Mortar Matching"
+      },
+      estimate: {
+        title: "Have a masonry project in mind?",
+        message: "From chimney restoration and tuckpointing to brick and stone repairs, ask Schneider & Son for a free written estimate.",
+        action: "Request a free written estimate"
+      }
+    };
     var gameIndex = 0;
     var stackBalance = 0;
     var stackPlaced = 0;
@@ -117,25 +138,48 @@
       return brick;
     }
 
+    function renderGamePromotion(promotion) {
+      var heading = gamePromo.querySelector("h4");
+      var message = gamePromo.querySelector(".brick-game-promo-message");
+      var action = gamePromo.querySelector("a");
+      heading.textContent = promotion.title;
+      message.textContent = promotion.message;
+      action.textContent = promotion.action;
+      if (promotion.service) {
+        action.setAttribute("data-select-service", promotion.service);
+      } else {
+        action.removeAttribute("data-select-service");
+      }
+      gamePromo.hidden = false;
+    }
+
     function showNextLevel() {
       gameControls.textContent = "";
+      gameContinue.textContent = "";
+      gamePromo.hidden = true;
       if (gameIndex === gameLevels.length - 1) {
         gameLevelLabel.textContent = "All 6 levels complete";
         gameTitle.textContent = "Master mason!";
         gameInstructions.textContent = "You completed every pattern and kept every stack standing.";
         gameBoard.textContent = "Well built!";
         gameFeedback.textContent = "Nice work. Play again whenever you like.";
+        renderGamePromotion(gamePromotions.estimate);
         gameTitle.focus();
         return;
       }
 
       gameFeedback.textContent = "Well done! Your next challenge is ready.";
+      if (gameIndex === 1) {
+        renderGamePromotion(gamePromotions.chimney);
+      } else if (gameIndex === 3) {
+        renderGamePromotion(gamePromotions.mortar);
+      }
       var nextButton = createGameButton("Next level", "brick-game-choice", function () {
         gameIndex += 1;
         renderGameLevel();
         gameTitle.focus();
       });
-      gameControls.appendChild(nextButton);
+      gameContinue.appendChild(nextButton);
       gameTitle.focus();
     }
 
@@ -274,6 +318,8 @@
       gameInstructions.textContent = level.instructions;
       gameBoard.textContent = "";
       gameControls.textContent = "";
+      gameContinue.textContent = "";
+      gamePromo.hidden = true;
       gameFeedback.textContent = "";
 
       if (level.type === "pattern") {
