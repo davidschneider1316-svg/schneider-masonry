@@ -104,7 +104,7 @@
       },
       mortar: {
         title: "See cracked or missing mortar?",
-        message: "Open mortar joints can let moisture into brickwork. Exact-matched tuckpointing can help protect the wall and preserve its appearance.",
+        message: "Open mortar joints can let moisture into brickwork. We analyze existing mortar and work toward a close visual match, though color and texture can vary.",
         action: "Get a free tuckpointing estimate",
         service: "Tuckpointing & Mortar Matching"
       },
