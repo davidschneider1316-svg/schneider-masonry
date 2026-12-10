@@ -10,6 +10,7 @@
     menuToggle.addEventListener("click", function () {
       var isOpen = mobileDrawer.classList.toggle("is-open");
       menuToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      menuToggle.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
     });
 
     var drawerLinks = mobileDrawer.querySelectorAll("a");
@@ -17,6 +18,7 @@
       link.addEventListener("click", function () {
         mobileDrawer.classList.remove("is-open");
         menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open navigation menu");
       });
     });
   }
@@ -28,11 +30,120 @@
   serviceButtons.forEach(function (btn) {
     btn.addEventListener("click", function () {
       var chosen = btn.getAttribute("data-select-service");
-      if (serviceSelect && chosen) {
-        serviceSelect.value = chosen;
+      if (serviceSelect) {
+        serviceSelect.value = chosen || "";
       }
     });
   });
+
+  // Architectural wall-finish explorer
+  var finishCards = document.querySelectorAll(".finish-card");
+  var finishFilters = document.querySelectorAll("[data-finish-filter]");
+  var finishFilterStatus = document.getElementById("finish-filter-status");
+
+  finishFilters.forEach(function (filter) {
+    filter.addEventListener("click", function () {
+      var category = filter.getAttribute("data-finish-filter");
+      var visibleCount = 0;
+      finishFilters.forEach(function (button) {
+        button.setAttribute("aria-pressed", button === filter ? "true" : "false");
+      });
+      finishCards.forEach(function (card) {
+        var matches = category === "all" || card.getAttribute("data-finish-category") === category;
+        card.hidden = !matches;
+        if (matches) {
+          visibleCount += 1;
+        }
+      });
+      if (finishFilterStatus) {
+        finishFilterStatus.textContent = category === "all"
+          ? "Showing all " + visibleCount + " finishes."
+          : "Showing " + visibleCount + " finishes in this category.";
+      }
+    });
+  });
+
+  document.querySelectorAll(".finish-swatch").forEach(function (swatch) {
+    swatch.addEventListener("click", function () {
+      var card = swatch.closest(".finish-card");
+      if (!card) {
+        return;
+      }
+      card.querySelectorAll(".finish-swatch").forEach(function (button) {
+        button.setAttribute("aria-pressed", button === swatch ? "true" : "false");
+      });
+      var toneChip = card.querySelector(".finish-tone-chip");
+      var toneName = card.querySelector(".finish-tone-name");
+      if (toneChip && toneName) {
+        toneChip.style.setProperty("--finish-tone", swatch.getAttribute("data-color"));
+        toneName.textContent = swatch.getAttribute("data-tone");
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-finish-request]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var card = button.closest(".finish-card");
+      var finishName = card && card.querySelector("h4");
+      var selectedTone = card && card.querySelector('.finish-swatch[aria-pressed="true"]');
+      var details = document.getElementById("estimate-details");
+      if (!finishName || !details) {
+        return;
+      }
+      var prefill = "Finish of interest: " + finishName.textContent.trim();
+      if (selectedTone) {
+        prefill += " — " + selectedTone.getAttribute("data-tone");
+      }
+      prefill += ".";
+
+      var existingText = details.value.trim();
+      var previousPrefill = details.getAttribute("data-finish-prefill") || "";
+      var userNotes = existingText;
+      if (previousPrefill && existingText.indexOf(previousPrefill) === 0) {
+        userNotes = existingText.slice(previousPrefill.length).trim();
+      }
+      details.value = prefill + (userNotes ? "\n\n" + userNotes : "");
+      details.setAttribute("data-finish-prefill", prefill);
+    });
+  });
+
+  var finishLightbox = document.getElementById("finish-lightbox");
+  var finishLightboxImage = document.getElementById("finish-lightbox-image");
+  var finishLightboxTitle = document.getElementById("finish-lightbox-title");
+  var finishLightboxCaption = document.getElementById("finish-lightbox-caption");
+  var finishLightboxClose = document.querySelector("[data-gallery-close]");
+  var finishGalleryTrigger;
+
+  if (finishLightbox && finishLightboxImage && finishLightboxTitle && finishLightboxCaption && finishLightboxClose) {
+    document.querySelectorAll("[data-gallery-open]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var project = button.closest(".finish-project-card");
+        var projectTitle = project && project.querySelector("h4");
+        finishGalleryTrigger = button;
+        finishLightboxImage.src = button.getAttribute("data-gallery-src");
+        finishLightboxImage.alt = button.getAttribute("data-gallery-alt") || "";
+        finishLightboxTitle.textContent = projectTitle ? projectTitle.textContent : "Finish concept";
+        finishLightboxCaption.textContent = button.getAttribute("data-gallery-caption") || "";
+        finishLightbox.showModal();
+        finishLightboxClose.focus();
+      });
+    });
+
+    finishLightboxClose.addEventListener("click", function () {
+      finishLightbox.close();
+    });
+    finishLightbox.addEventListener("click", function (event) {
+      if (event.target === finishLightbox) {
+        finishLightbox.close();
+      }
+    });
+    finishLightbox.addEventListener("close", function () {
+      finishLightboxImage.removeAttribute("src");
+      if (finishGalleryTrigger) {
+        finishGalleryTrigger.focus();
+      }
+    });
+  }
 
   // 3. Bricklayer puzzle: alternating pattern and balance levels
   var gameBoard = document.getElementById("brick-game-board");
@@ -45,7 +156,7 @@
   var gamePromo = document.getElementById("brick-game-promo");
   var gameContinue = document.getElementById("brick-game-continue");
 
-  if (gameBoard && gameControls && gameFeedback && gameTitle && gameInstructions && gameLevelLabel && gameReset && gamePromo && gameContinue) {
+  if (gameBoard && gameControls && gameFeedback && gameTitle && gameInstructions && gameLevelLabel && gameReset && gamePromo && gameContinue && !gameBoard.hasAttribute("data-running-bond-game")) {
     var gameLevels = [
       {
         type: "pattern",
