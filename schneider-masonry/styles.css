@@ -125,7 +125,7 @@ div[id] {
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
 }
 
 .btn:active {
@@ -149,6 +149,7 @@ textarea:focus-visible {
 
 .btn-primary:hover {
   background-color: var(--brick-dark);
+  box-shadow: 0 5px 14px rgba(125, 42, 29, 0.2);
 }
 
 .btn-secondary {
@@ -429,7 +430,7 @@ textarea:focus-visible {
    ========================================================================== */
 
 .section {
-  padding: 48px 0;
+  padding: clamp(48px, 5vw, 64px) 0;
 }
 
 .section-alt {
@@ -439,7 +440,7 @@ textarea:focus-visible {
 }
 
 .section-header {
-  margin-bottom: 28px;
+  margin-bottom: clamp(30px, 3vw, 38px);
   max-width: 68ch;
 }
 
@@ -894,6 +895,12 @@ textarea:focus-visible {
   min-height: 1.1em;
 }
 
+.field-hint {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+}
+
 .form-disclaimer {
   margin: 4px 0 0;
   font-size: 0.86rem;
@@ -937,265 +944,6 @@ textarea:focus-visible {
 
 .privacy-notice p:last-child {
   margin-bottom: 0;
-}
-
-.brick-game-card {
-  max-width: 860px;
-  margin: 0 auto;
-  padding: 22px;
-  background-color: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-}
-
-.brick-game-meta {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
-  color: var(--ink-muted);
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
-.brick-game-meta p {
-  margin: 0;
-}
-
-.brick-game-card h3 {
-  margin: 16px 0 6px;
-  font-size: 1.25rem;
-}
-
-.brick-game-instructions {
-  margin: 0;
-  color: var(--ink-muted);
-}
-
-.brick-game-loading {
-  margin: 0;
-  color: var(--ink-muted);
-  text-align: center;
-}
-
-.brick-game-board {
-  margin: 18px 0;
-  padding: 14px;
-  display: grid;
-  gap: 9px;
-  background-color: #f0e9df;
-  border: 1px solid #d6c8b3;
-  border-radius: var(--radius-md);
-}
-
-.brick-game-course-wrap {
-  min-width: 0;
-}
-
-.brick-game-course-label {
-  margin: 0 0 4px;
-  color: var(--ink-muted);
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.025em;
-}
-
-.brick-game-course {
-  min-width: 0;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 3px;
-  padding: 4px;
-  border-radius: 4px;
-  background-color: #d3c4ad;
-  box-shadow: inset 0 1px 3px rgba(48, 37, 26, 0.16);
-}
-
-.brick-game-brick,
-.brick-game-slot {
-  min-width: 0;
-  height: 34px;
-  border-radius: 3px;
-}
-
-.brick-game-brick {
-  border: 1px solid #743326;
-  background: linear-gradient(180deg, #c4775e 0%, #a94c37 100%);
-  box-shadow: inset 0 2px 0 rgba(255, 231, 217, 0.2), inset 0 -3px 0 rgba(80, 29, 21, 0.13);
-}
-
-.brick-game-brick--half {
-  background: linear-gradient(180deg, #c98267 0%, #ae563f 100%);
-}
-
-.brick-game-slot {
-  padding: 0;
-  border: 2px dashed #94836d;
-  background-color: rgba(255, 255, 255, 0.35);
-  color: #756754;
-  font: inherit;
-  font-size: 1.05rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.15s ease;
-}
-
-.brick-game-slot:hover {
-  transform: translateY(-2px);
-  border-color: var(--brick-dark);
-  background-color: #fffaf1;
-}
-
-.brick-game-slot:focus-visible,
-.brick-game-piece-option:focus-visible,
-.brick-game-undo:focus-visible,
-.brick-game-next:focus-visible {
-  outline: 3px solid var(--brick);
-  outline-offset: 3px;
-}
-
-.brick-game-controls {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 9px;
-}
-
-.brick-game-piece-option,
-.brick-game-undo,
-.brick-game-next {
-  min-height: 46px;
-  padding: 8px 12px;
-  border: 2px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: #fff;
-  color: var(--ink);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.brick-game-piece-option {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.brick-game-piece-option:hover:not(:disabled),
-.brick-game-undo:hover:not(:disabled),
-.brick-game-next:hover {
-  border-color: var(--brick);
-  background-color: var(--brick-tint);
-}
-
-.brick-game-piece-option.is-selected {
-  border-color: var(--brick-dark);
-  box-shadow: 0 0 0 2px rgba(159, 57, 42, 0.16);
-}
-
-.brick-game-piece-option:disabled,
-.brick-game-undo:disabled {
-  opacity: 0.48;
-  cursor: not-allowed;
-}
-
-.brick-game-piece-preview {
-  width: 34px;
-  height: 17px;
-  display: inline-block;
-  border: 1px solid #743326;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #c4775e 0%, #a94c37 100%);
-  box-shadow: inset 0 2px 0 rgba(255, 231, 217, 0.2);
-}
-
-.brick-game-piece-preview--half {
-  width: 17px;
-}
-
-.brick-game-feedback {
-  min-height: 1.6em;
-  margin: 14px 0;
-  color: var(--ink-muted);
-  font-weight: 700;
-  text-align: center;
-}
-
-.brick-game-next {
-  min-width: 170px;
-  background-color: var(--brick);
-  border-color: var(--brick-dark);
-  color: #fff;
-}
-
-#brick-game-reset {
-  display: block;
-  margin: 16px auto 0;
-}
-
-.brick-game-promo {
-  margin: 14px 0;
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--brick);
-  border-radius: var(--radius-md);
-  background-color: var(--brick-tint);
-}
-
-.brick-game-promo h4 {
-  margin: 0 0 6px;
-  font-size: 1.1rem;
-}
-
-.brick-game-promo .brick-game-promo-label {
-  margin: 0 0 6px;
-  color: var(--brick-dark);
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.brick-game-promo p {
-  margin: 0 0 14px;
-  color: var(--ink-muted);
-}
-
-@media (max-width: 480px) {
-  .brick-game-card {
-    padding: 16px;
-  }
-
-  .brick-game-board {
-    margin: 14px -4px;
-    padding: 10px 7px;
-  }
-
-  .brick-game-course {
-    gap: 2px;
-    padding: 3px;
-  }
-
-  .brick-game-brick,
-  .brick-game-slot {
-    height: 28px;
-  }
-
-  .brick-game-piece-option,
-  .brick-game-undo {
-    min-height: 44px;
-    padding: 7px 9px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .brick-game-slot {
-    transition: none;
-  }
 }
 
 .form-submit-row {
@@ -1664,13 +1412,13 @@ textarea:focus-visible {
 
 .finish-explorer,
 .finish-projects {
-  margin-top: 52px;
+  margin-top: clamp(56px, 6vw, 72px);
 }
 
 .finish-explorer-heading,
 .finish-projects-heading {
   max-width: 70ch;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .finish-explorer-heading h3,
@@ -1717,7 +1465,7 @@ textarea:focus-visible {
 .finish-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 18px;
+  gap: 22px;
 }
 
 .finish-card[hidden] {
@@ -1741,11 +1489,27 @@ textarea:focus-visible {
   transform: translateY(-2px);
 }
 
-.finish-card-image {
-  width: 100%;
-  height: 190px;
-  object-fit: cover;
+.finish-card-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  isolation: isolate;
   background: var(--bg-alt);
+}
+
+.finish-card-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.finish-card-color-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .finish-card-content {
@@ -1848,7 +1612,7 @@ textarea:focus-visible {
 .finish-project-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 18px;
+  gap: 22px;
 }
 
 .finish-project-card {
@@ -2023,4 +1787,53 @@ textarea:focus-visible {
   .finish-project-image img {
     transition: none;
   }
+}
+
+.inspiration-section {
+  padding: 40px 0;
+}
+
+.inspiration-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.inspiration-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.inspiration-source {
+  margin: 0 0 8px;
+  color: var(--brick-dark);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.inspiration-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.12rem;
+  line-height: 1.3;
+}
+
+.inspiration-card > p:not(.inspiration-source) {
+  margin: 0 0 16px;
+  color: var(--ink-muted);
+  font-size: 0.94rem;
+}
+
+.inspiration-card a {
+  margin-top: auto;
+  color: var(--brick-dark);
+  font-weight: 700;
+  text-underline-offset: 3px;
 }
